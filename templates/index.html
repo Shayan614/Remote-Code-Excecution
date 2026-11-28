@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NetDiagnostics</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #edf2f7;
+      color: #152539;
+      font: 1rem/1.5 system-ui, sans-serif;
+    }
+    main {
+      max-width: 50rem;
+      margin: clamp(1rem, 8vh, 5rem) auto;
+      padding: clamp(1.25rem, 5vw, 2.5rem);
+      border: 1px solid #d7e1eb;
+      border-radius: 1rem;
+      background: #fff;
+    }
+    h1 { margin: 0; font-size: clamp(2rem, 7vw, 3rem); letter-spacing: -.04em; }
+    h2 { margin: 1.5rem 0 .5rem; font-size: 1rem; }
+    p { margin: .5rem 0 1rem; }
+    label { display: block; margin-bottom: .35rem; font-weight: 650; }
+    .controls { display: flex; flex-wrap: wrap; gap: .75rem; }
+    input, button {
+      min-height: 2.75rem;
+      padding: .6rem .85rem;
+      border: 1px solid #718397;
+      border-radius: .5rem;
+      font: inherit;
+    }
+    input { flex: 1 1 14rem; min-width: 0; }
+    button { background: #1452a0; color: #fff; font-weight: 650; cursor: pointer; }
+    button:disabled { opacity: .65; cursor: wait; }
+    :focus-visible { outline: 3px solid #216bca; outline-offset: 3px; }
+    #error { color: #a3212a; }
+    pre {
+      margin: 0;
+      min-height: 11rem;
+      padding: 1rem;
+      border-radius: .65rem;
+      background: #101c2d;
+      color: #d0f3e3;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>NetDiagnostics</h1>
+    <p id="target-help">Run a ping test against this lab’s loopback address.</p>
+    <form id="ping-form">
+      <label for="host">Target IP address</label>
+      <div class="controls">
+        <input id="host" name="host" type="text" value="127.0.0.1"
+               aria-describedby="target-help" spellcheck="false" required>
+        <button id="run-ping" type="submit">Run Ping Test</button>
+      </div>
+    </form>
+    <p id="status" role="status"></p>
+    <p id="error" role="alert" hidden></p>
+    <h2 id="output-heading">Command output</h2>
+    <pre id="output" aria-labelledby="output-heading" tabindex="0">Ready for a ping test.</pre>
+  </main>
+  <script>
+    const form = document.getElementById("ping-form");
+    const host = document.getElementById("host");
+    const button = document.getElementById("run-ping");
+    const status = document.getElementById("status");
+    const error = document.getElementById("error");
+    const output = document.getElementById("output");
+
+    function showError(message) {
+      error.hidden = false;
+      error.textContent = message;
+      output.textContent = "No output.";
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (button.disabled) return;
+
+      error.hidden = true;
+      status.textContent = "";
+      const target = host.value.trim();
+      if (target !== "127.0.0.1") {
+        showError("Enter 127.0.0.1 to run a loopback ping.");
+        return;
+      }
+
+      button.disabled = true;
+      status.textContent = "Running ping test…";
+      output.textContent = "Waiting for the lab server…";
+      try {
+        const query = new URLSearchParams({ host: target });
+        const response = await fetch(`/ping?${query}`);
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          showError(data.error || `Ping request failed (HTTP ${response.status}).`);
+          return;
+        }
+        if (typeof data.output !== "string") {
+          showError("The lab server returned an unexpected response.");
+          return;
+        }
+        output.textContent = data.output.trim() ? data.output : "The command returned no output.";
+        status.textContent = "Ping test finished.";
+      } catch {
+        showError("Could not reach the lab server. Check that Flask is running and try again.");
+      } finally {
+        button.disabled = false;
+        if (!error.hidden) status.textContent = "";
+      }
+    });
+  </script>
+</body>
+</html>

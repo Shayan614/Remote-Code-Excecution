@@ -1,0 +1,14 @@
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.env
+*.tmp
+*.temp
+*.swp
+*~
+tmp/
+temp/

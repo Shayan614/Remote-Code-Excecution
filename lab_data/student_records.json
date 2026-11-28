@@ -1,0 +1,7 @@
+[
+  {"student_id": "AFU-26041", "name": "Maya Alder", "department": "Computer Science", "semester": 3, "cgpa": 3.62},
+  {"student_id": "AFU-25018", "name": "Rohan Vale", "department": "Electrical Engineering", "semester": 5, "cgpa": 3.41},
+  {"student_id": "AFU-24073", "name": "Leena Moss", "department": "Environmental Science", "semester": 7, "cgpa": 3.85},
+  {"student_id": "AFU-26052", "name": "Nadia Brook", "department": "Information Technology", "semester": 3, "cgpa": 3.28},
+  {"student_id": "AFU-25064", "name": "Elias Finch", "department": "Applied Mathematics", "semester": 5, "cgpa": 3.74}
+]
