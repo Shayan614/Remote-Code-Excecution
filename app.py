@@ -53,9 +53,14 @@ def ping():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run NetDiagnostics.")
-    parser.add_argument("--mode", choices=("local", "network"), default="local")
+    parser.add_argument(
+        "--mode",
+        choices=("local", "secure", "network"),
+        default="local",
+        help="local binds to loopback (default); network is an alias for secure LAN mode",
+    )
     args = parser.parse_args()
 
-    app.config["NETWORK_MODE"] = args.mode == "network"
+    app.config["NETWORK_MODE"] = args.mode in ("secure", "network")
     bind_address = "0.0.0.0" if app.config["NETWORK_MODE"] else "127.0.0.1"
     app.run(host=bind_address, port=5000, debug=False)
